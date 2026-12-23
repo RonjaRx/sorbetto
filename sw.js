@@ -1,5 +1,5 @@
 // Macht Pastello offline spielbar. Bei jeder Änderung an den Dateien VERSION erhöhen.
-const VERSION = 'pastello-6';
+const VERSION = 'pastello-7';
 const FILES = [
   './', 'css/style.css', 'manifest.webmanifest', 'fonts/dynapuff.woff2', 'fonts/nunito-sans.woff2',
   'icons/icon-192.png', 'icons/apple-touch-icon.png',
@@ -18,5 +18,9 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request)));
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => {
+    // Fehlt eine Datei im Zwischenspeicher, wird sie beim nächsten Laden wieder abgelegt.
+    if (res.ok && e.request.url.startsWith(self.registration.scope)) { const copy = res.clone(); e.waitUntil(caches.open(VERSION).then((c) => c.put(e.request, copy))); }
+    return res;
+  })));
 });
