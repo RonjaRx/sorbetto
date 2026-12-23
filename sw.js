@@ -1,5 +1,5 @@
 // Macht Pastello offline spielbar. Bei jeder Änderung an den Dateien VERSION erhöhen.
-const VERSION = 'pastello-5';
+const VERSION = 'pastello-6';
 const FILES = [
   './', 'css/style.css', 'manifest.webmanifest', 'fonts/dynapuff.woff2', 'fonts/nunito-sans.woff2',
   'icons/icon-192.png', 'icons/apple-touch-icon.png',

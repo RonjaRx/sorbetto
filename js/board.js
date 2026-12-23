@@ -47,25 +47,37 @@ export class Board {
     this.dpr = dpr;
     this.w = w;
     this.h = h;
-    const trayMin = this.free ? 0.32 : 0.26;
-    this.cell = Math.floor(Math.min((w - 28) / N, (h * (1 - trayMin) - 12) / N));
-    const size = this.cell * N;
-    this.x = Math.round((w - size) / 2);
-    this.trayH = Math.min(h - size - 30, this.free ? 230 : 170);
-    this.y = 10 + Math.round((h - size - 30 - this.trayH) * 0.3);
-    this.trayY = this.y + size + 16;
+    const n = this.free ? this.run.parts.length : 3;
+    // Quer (iPad, gedrehtes Handy): Ablage rechts neben dem Feld, sonst darunter.
+    this.side = w > h * 1.15;
+    if (this.side) {
+      const share = this.free ? 0.6 : 0.68;
+      this.cell = Math.floor(Math.min((h - 24) / N, (w * share - 30) / N));
+      const size = this.cell * N;
+      const width = Math.min(w - size - 44, this.cell * (this.free ? 6 : 4));
+      this.x = Math.round((w - size - 24 - width) / 2);
+      this.y = Math.round((h - size) / 2);
+      const cols = this.free ? (n > 6 ? 3 : 2) : 1;
+      this.area = { x: this.x + size + 24, y: this.y, w: width, h: size, cols, rows: this.free ? Math.ceil(n / cols) : 3 };
+    } else {
+      const trayMin = this.free ? 0.32 : 0.26;
+      this.cell = Math.floor(Math.min((w - 28) / N, (h * (1 - trayMin) - 12) / N));
+      const size = this.cell * N;
+      const trayH = Math.min(h - size - 30, Math.max(this.free ? 230 : 170, this.cell * (this.free ? 4 : 3)));
+      this.x = Math.round((w - size) / 2);
+      this.y = 10 + Math.round((h - size - 30 - trayH) * 0.3);
+      const width = Math.min(w - 12, size + 20);
+      const cols = this.free ? Math.max(4, Math.ceil(n / 2)) : 3;
+      this.area = { x: (w - width) / 2, y: this.y + size + 16, w: width, h: trayH, cols, rows: this.free ? 2 : 1 };
+    }
     this.wake();
   }
 
   slots() {
+    const { x, y, w, h, cols, rows } = this.area;
     const n = this.free ? this.run.parts.length : 3;
-    const cols = this.free ? Math.max(4, Math.ceil(n / 2)) : 3;
-    const rows = this.free ? 2 : 1;
-    const width = Math.min(this.w - 12, this.cell * N + 20);
-    const sw = width / cols;
-    const sh = this.trayH / rows;
     return [...Array(n)].map((_, k) => ({
-      x: (this.w - width) / 2 + (k % cols) * sw, y: this.trayY + ((k / cols) | 0) * sh, w: sw, h: sh,
+      x: x + (k % cols) * (w / cols), y: y + ((k / cols) | 0) * (h / rows), w: w / cols, h: h / rows,
     }));
   }
 
@@ -99,7 +111,7 @@ export class Board {
     if (k < 0) return;
     try { this.canvas.setPointerCapture(e.pointerId); } catch { /* Zeiger schon weg */ }
     const it = this.free ? this.run.parts[k] : this.run.tray[k];
-    this.drag = { k, it, piece: PIECES[it.id], px, py, from, id: e.pointerId, start: performance.now(), lift: e.pointerType === 'mouse' ? 0 : 1.5 };
+    this.drag = { k, it, piece: PIECES[it.id], px, py, from, id: e.pointerId, start: performance.now(), lift: e.pointerType === 'mouse' ? 0 : this.side ? 0.7 : Math.min(1.5, 84 / this.cell) };
     this.aim();
     play.lift();
     this.wake();

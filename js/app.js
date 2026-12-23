@@ -78,7 +78,10 @@ function home() {
   leaveGame();
   view('home');
   const logo = $('#logo');
-  const s = Math.max(24, Math.min(46, Math.floor((innerHeight - 470) / LOGO.h)));
+  const wide = matchMedia('(orientation: landscape) and (min-width: 560px)').matches;
+  const big = Math.min(innerWidth, innerHeight) >= 700;
+  const room = wide ? (innerHeight - 130) / (LOGO.h + 0.3) : (innerHeight - (big ? 600 : 470)) / LOGO.h;
+  const s = Math.max(20, Math.min(big ? 68 : 46, Math.floor(room)));
   logo.replaceChildren(canvasFor(s * LOGO.w, s * (LOGO.h + 0.3), (ctx) => drawLogo(ctx, 0, s * 0.3, s, theme, 0.3)));
   $('#best').textContent = num(store.endlos.best);
   $('#start').textContent = store.runs.endlos ? 'Weiterspielen' : 'Endlos spielen';

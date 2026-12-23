@@ -135,11 +135,54 @@ dialog[open] { animation: rise .26s cubic-bezier(.2, .9, .3, 1); }
 .seg button { min-height: 44px; min-width: 50px; padding: 4px 11px; border-radius: 11px; font-weight: 700; color: var(--ink); }
 .seg button[aria-pressed=true] { background: var(--panel); }
 
+/* iPad und andere große Bildschirme */
+@media (min-width: 700px) and (min-height: 700px) {
+  .view { max-width: 680px; }
+  h1 { font-size: 68px; }
+  h2 { font-size: 34px; }
+  .best { font-size: 22px; }
+  .btn { min-height: 62px; font-size: 22px; border-radius: 22px; }
+  #start { max-width: 440px; min-height: 76px; font-size: 27px; }
+  .modes { gap: 18px; }
+  .modes button { padding: 22px 8px 18px; border-radius: 26px; }
+  .modes b { font-size: 20px; }
+  .modes small, #record, #title-box small { font-size: 16px; }
+  .link { font-size: 19px; }
+  #levels-text, #tip { font-size: 18px; }
+  #level-list { grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  #level-list.pictures { grid-template-columns: repeat(4, 1fr); }
+  .round { width: 56px; height: 56px; }
+  .hud { min-height: 88px; padding: 0 26px; }
+  #score { font-size: 56px; }
+  #title-box b { font-size: 34px; }
+  .strip { height: 56px; font-size: 20px; }
+  dialog { width: 440px; }
+}
+
+/* Quer: Startseite in zwei Spalten, Spielfeld nutzt die Breite */
+@media (orientation: landscape) and (min-width: 560px) {
+  #game { max-width: 1180px; }
+  #home { max-width: 980px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: min-content; align-content: center; justify-items: center; column-gap: 32px; }
+  #home header { grid-column: 1; grid-row: 1 / span 4; align-self: center; }
+  #home > :not(header) { grid-column: 2; }
+}
+
 @media (max-height: 640px) {
   h1 { font-size: 34px; }
   #score { font-size: 31px; }
   .hud { min-height: 52px; }
   .strip { height: 38px; }
   #tip { min-height: 22px; font-size: 13px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #home { row-gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+  #home .btn { min-height: 46px; font-size: 18px; }
+  .modes button { padding: 8px 4px; }
+  .modes span { display: none; }
+  .best { font-size: 15px; }
+  .link { min-height: 36px; padding: 4px 12px; }
+  .strip { height: 30px; }
+  .hud { min-height: 48px; }
+  .round { width: 42px; height: 42px; }
 }
 @media (prefers-reduced-motion: reduce) { *, dialog[open] { animation: none !important; } }
