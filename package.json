@@ -1,1 +1,1 @@
-{ "name": "sorbetto", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+{ "name": "pastello", "private": true, "type": "module", "scripts": { "test": "node --test" } }

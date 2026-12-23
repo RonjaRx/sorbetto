@@ -181,7 +181,7 @@ export class Board {
     out.set.forEach((i) => gone.has(i) || this.pop(i));
     if (out.dealt) this.dealtAt = now + 60;
     play.set();
-    for (const { i, colour } of [...out.cleared, ...(out.melted || [])]) {
+    for (const { i, colour } of [...out.cleared, ...(out.swept || [])]) {
       const y = (i / N) | 0;
       const x = i % N;
       const start = now + Math.hypot(y - mr, x - mc) * 34;
@@ -190,13 +190,13 @@ export class Board {
       for (let k = 0; k < 3; k++) {
         const a = Math.random() * 6.3;
         const v = 0.6 + Math.random() * 1.5;
-        this.fx.push({ kind: 'drip', x: x + 0.5, y: y + 0.5, dx: Math.cos(a) * v, dy: Math.sin(a) * v - 0.8, size: 0.07 + Math.random() * 0.09, colour, start: start + 60, len: 520 });
+        this.fx.push({ kind: 'spark', x: x + 0.5, y: y + 0.5, dx: Math.cos(a) * v, dy: Math.sin(a) * v - 0.8, size: 0.07 + Math.random() * 0.09, colour, start: start + 60, len: 520 });
       }
     }
     if (out.lines) {
       play.clear(out.lines, this.run.combo);
-      const words = ['', '', 'Doppelt lecker!', 'Köstlich!', 'Traumhaft!'];
-      const big = out.blank ? 'Blitzblank!' : words[Math.min(out.lines, 4)];
+      const words = ['', '', 'Doppelt!', 'Klasse!', 'Wahnsinn!'];
+      const big = out.blank ? 'Alles leer!' : words[Math.min(out.lines, 4)];
       const x = Math.max(1.6, Math.min(N - 1.6, mc + 0.5));
       const y = Math.max(1.4, Math.min(N - 1, mr + 0.5));
       this.fx.push({ kind: 'text', text: `+${out.points}`, x, y, size: 0.78, start: now + 90, len: 950 });
@@ -275,7 +275,7 @@ export class Board {
       const p = pops.get(i);
       const scale = p ? 0.82 + 0.18 * back(clamp((now - p.start) / p.len)) : 1;
       if (this.fadeAt) ctx.globalAlpha = 1 - 0.62 * clamp((now - this.fadeAt - (7 - ((i / N) | 0)) * 70) / 260);
-      this.block(x, y, s, colour, scale, run.frost[i]);
+      this.block(x, y, s, colour, scale, run.locked[i]);
       ctx.globalAlpha = 1;
     }
     this.tray(now);
@@ -303,9 +303,9 @@ export class Board {
     return { cells, lines };
   }
 
-  block(x, y, s, colour, scale = 1, frost = false) {
+  block(x, y, s, colour, scale = 1, locked = false) {
     const z = s * scale;
-    drawBlock(this.ctx, x + (s - z) / 2, y + (s - z) / 2, z, colour, this.theme, { frost });
+    drawBlock(this.ctx, x + (s - z) / 2, y + (s - z) / 2, z, colour, this.theme, locked);
   }
 
   tray(now) {
@@ -335,7 +335,7 @@ export class Board {
       if (f.kind === 'gone') {
         ctx.globalAlpha = 1 - t * t;
         this.block(this.x + (f.i % N) * s, this.y + ((f.i / N) | 0) * s, s, f.colour, t < 0.25 ? 1 + t * 0.4 : 1.1 * (1 - easeOut((t - 0.25) / 0.75)));
-      } else if (f.kind === 'drip' && t > 0) {
+      } else if (f.kind === 'spark' && t > 0) {
         ctx.globalAlpha = 1 - t;
         ctx.fillStyle = theme.fill[f.colour];
         ctx.beginPath();

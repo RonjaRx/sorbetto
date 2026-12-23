@@ -1,5 +1,5 @@
-// Macht Sorbetto offline spielbar. Bei jeder Änderung an den Dateien VERSION erhöhen.
-const VERSION = 'sorbetto-1';
+// Macht Pastello offline spielbar. Bei jeder Änderung an den Dateien VERSION erhöhen.
+const VERSION = 'pastello-3';
 const FILES = [
   './', 'css/style.css', 'manifest.webmanifest', 'fonts/dynapuff.woff2', 'fonts/nunito-sans.woff2',
   'icons/icon-192.png', 'icons/apple-touch-icon.png',
@@ -13,7 +13,7 @@ self.addEventListener('install', (e) => {
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('sorbetto-') && k !== VERSION).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => /^(pastello|sorbetto)-/.test(k) && k !== VERSION).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {

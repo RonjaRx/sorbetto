@@ -1,5 +1,5 @@
-// Bilder für "Formen". Buchstaben stehen für die Sorten aus core.js.
-import { PIECES, N, rngFrom, shuffle, FLAVOURS } from './core.js';
+// Bilder für "Formen". Buchstaben stehen für die Farbtöne aus core.js.
+import { PIECES, N, rngFrom, shuffle, TONES } from './core.js';
 
 const RAW = {
   Mond: '..LLLL..|.LLLL...|LLLL....|LLL.....|LLL.....|LLLL....|.LLLL...|..LLLL..',
@@ -12,7 +12,7 @@ const RAW = {
   Kirschen: '...GGG..|...G.G..|..GG.GG.|.SSS.SSS|.SSS.SSS|.SSS.SSS',
   Ente: '..LLL...|..LBLPP.|..LLL...|L.LLL...|LLLLLLL.|LLLLLLL.|.LLLLL..',
   Tannenbaum: '...LL...|..GGGG..|.GGGGGG.|..GGGG..|.GGSGGG.|GGGGGLGG|...PP...',
-  Eiswaffel: '..SSSS..|.SSSSSS.|.VVVVVV.|.VVVVVV.|.PPPPPP.|..PPPP..|..PPPP..|...PP...',
+  Rakete: '...SS...|..SSSS..|..BBBB..|..BLLB..|..BLLB..|.SBBBBS.|SSBBBBSS|SS.PP.SS',
   Segelboot: '...S....|...SS...|...SSS..|...SSSS.|...P....|.PPPPPP.|..PPPP..|BBBBBBBB',
   Herz: '.SS..SS.|SSSSSSSS|SSSSSSSS|SSSSSSSS|.SSSSSS.|..SSSS..|...SS...',
   Regenbogen: '..SSSS..|.SPPPPS.|SPLLLLPS|SPLGGLPS|SPLGGLPS|SPL..LPS',
@@ -22,7 +22,7 @@ const RAW = {
   Geschenk: '.SS..SS.|..SSSS..|VVVSSVVV|VVVSSVVV|SSSSSSSS|VVVSSVVV|VVVSSVVV',
 };
 
-const colourOf = Object.fromEntries(FLAVOURS.map((f, i) => [f?.key, i]));
+const colourOf = Object.fromEntries(TONES.map((f, i) => [f?.key, i]));
 
 export const PICTURES = Object.entries(RAW).map(([name, text]) => {
   const rows = text.split('|');

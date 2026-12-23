@@ -37,26 +37,26 @@ test('Combo wächst und endet nach drei Zügen ohne Reihe', () => {
   assert.equal(run.combo, 0);
 });
 
-test('Eis taut beim ersten Mal und verschwindet beim zweiten', () => {
-  const run = G.newRun('eisdiele', 5, rngFrom(1));
-  run.grid.fill(0); run.frost.fill(0); run.grid[40] = 1; run.ice = 1;
+test('Doppelstein öffnet sich beim ersten Mal und verschwindet beim zweiten', () => {
+  const run = G.newRun('sammeln', 5, rngFrom(1));
+  run.grid.fill(0); run.locked.fill(0); run.grid[40] = 1; run.locks = 1;
   for (let c = 0; c < 4; c++) run.grid[c] = 1;
-  run.frost[0] = 1; run.tray[0] = { id: bar.id, colour: 1 };
+  run.locked[0] = 1; run.tray[0] = { id: bar.id, colour: 1 };
   const out = G.place(run, 0, 0, 4);
-  assert.deepEqual(out.thawed, [0]);
+  assert.deepEqual(out.unlocked, [0]);
   assert.equal(run.grid[0], 1);
-  assert.equal(run.ice, 0);
+  assert.equal(run.locks, 0);
   assert.equal(out.cleared.length, 7);
 });
 
-test('kein Platz mehr beendet Endlos, Schmelzzeit schmilzt stattdessen', () => {
-  for (const mode of ['endlos', 'schmelzzeit']) {
+test('kein Platz mehr beendet Endlos, Zeitjagd räumt stattdessen die Hälfte', () => {
+  for (const mode of ['endlos', 'zeitjagd']) {
     const run = G.newRun(mode, 1, rngFrom(1));
     for (let i = 0; i < 64; i++) run.grid[i] = ((i >> 3) + i) % 2 ? 1 : 0;
     run.tray = [{ id: dot.id, colour: 1 }, { id: bar.id, colour: 1 }, null];
     const out = G.place(run, 0, 0, 0, rngFrom(2));
     if (mode === 'endlos') assert.equal(run.state, 'lost');
-    else { assert.equal(run.state, 'playing'); assert.ok(out.melted.length); assert.ok(G.hasMove(run)); }
+    else { assert.equal(run.state, 'playing'); assert.ok(out.swept.length); assert.ok(G.hasMove(run)); }
   }
 });
 
@@ -87,7 +87,7 @@ test('Tipps lösen jedes Bild, auch wenn Teile falsch liegen', () => {
   assert.equal(run.state, 'won');
 });
 
-test('gestartete Eisdiele-Level haben keine fertige Reihe', () => {
+test('Sammeln-Level haben keine fertige Reihe', () => {
   for (let lv = 1; lv <= 80; lv++) {
     const { grid, order, moves } = G.orderLevel(lv);
     const m = masksOf(grid);

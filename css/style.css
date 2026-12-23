@@ -34,8 +34,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 #home { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 14px; text-align: center; }
 #home header { display: grid; justify-items: center; gap: 14px; }
 h1 { font-size: 44px; line-height: 1; letter-spacing: -.01em; }
-#pop { transform-origin: 50% 100%; animation: sway 5s ease-in-out infinite alternate; }
-@keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
 .best { font-size: 17px; color: var(--soft); }
 .best b { color: var(--ink); font-weight: 800; font-variant-numeric: tabular-nums; }
 
@@ -119,6 +117,12 @@ dialog[open] { animation: rise .26s cubic-bezier(.2, .9, .3, 1); }
 #sheet-buttons { display: grid; gap: 9px; }
 .result { font-size: 50px; line-height: 1.1; color: var(--ink); }
 .setting { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#sheet-body:has(.setting) { gap: 14px; }
+.setting.tall { flex-direction: column; align-items: stretch; gap: 8px; text-align: left; }
+.palettes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.palettes button { display: grid; justify-items: center; gap: 5px; padding: 11px 4px 8px; border-radius: 14px; background: var(--page); color: var(--ink); }
+.palettes button[aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--main-edge); }
+.palettes b { font-size: 14px; }
 .seg { display: flex; padding: 3px; border-radius: 14px; background: var(--cell); }
 .seg button { min-height: 44px; min-width: 50px; padding: 4px 11px; border-radius: 11px; font-weight: 700; color: var(--ink); }
 .seg button[aria-pressed=true] { background: var(--panel); }

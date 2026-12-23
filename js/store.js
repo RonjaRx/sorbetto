@@ -1,10 +1,11 @@
 // Highscores, Fortschritt und laufende Runden, nur auf diesem Gerät.
-const KEY = 'sorbetto.v1';
+const KEY = 'pastello.v1';
+const OLD_KEY = 'sorbetto.v1'; // erste Fassung, hieß noch anders
 const EMPTY = {
-  settings: { sound: true, look: 'auto' },
+  settings: { sound: true, look: 'auto', palette: 'zart' },
   endlos: { best: 0, top: [], games: 0, combo: 0, lines: 0 },
-  schmelzzeit: { best: 0, games: 0 },
-  eisdiele: { stars: {} },
+  zeitjagd: { best: 0, games: 0 },
+  sammeln: { stars: {} },
   formen: { stars: {} },
   runs: {},
 };
@@ -12,7 +13,12 @@ const EMPTY = {
 function load() {
   const data = structuredClone(EMPTY);
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    let saved = JSON.parse(localStorage.getItem(KEY));
+    if (!saved) {
+      const old = JSON.parse(localStorage.getItem(OLD_KEY)) || {};
+      saved = { endlos: old.endlos, zeitjagd: old.schmelzzeit, sammeln: old.eisdiele, formen: old.formen };
+      if (old.settings) saved.settings = { sound: old.settings.sound, look: old.settings.look };
+    }
     for (const k of Object.keys(EMPTY)) if (saved[k]) Object.assign(data[k], saved[k]);
   } catch { /* beschädigter Stand: neu anfangen */ }
   return data;
@@ -27,7 +33,7 @@ export function recordEnd(run) {
   const s = store[run.mode];
   const before = s.best || 0;
   delete store.runs[run.mode];
-  if (run.mode === 'endlos' || run.mode === 'schmelzzeit') {
+  if (run.mode === 'endlos' || run.mode === 'zeitjagd') {
     s.games++;
     s.best = Math.max(before, run.score);
   }

@@ -11,8 +11,8 @@ const LINE_POINTS = [0, 10, 30, 60, 100, 150, 210];
 
 export const MODES = {
   endlos: { name: 'Endlos' },
-  eisdiele: { name: 'Eisdiele' },
-  schmelzzeit: { name: 'Schmelzzeit' },
+  sammeln: { name: 'Sammeln' },
+  zeitjagd: { name: 'Zeitjagd' },
   formen: { name: 'Formen' },
 };
 
@@ -26,7 +26,7 @@ export function orderLevel(level) {
   colours.forEach((c) => (order[c] = each + ((rng() * 5) | 0) - 2));
 
   const grid = new Array(N * N).fill(0);
-  const frost = new Array(N * N).fill(0);
+  const locked = new Array(N * N).fill(0);
   const fill = level === 1 ? 6 : Math.min(8 + ((step * 0.25) | 0), 16);
   const half = shuffle([...Array(N * N / 2)].map((_, i) => i), rng).slice(0, fill >> 1);
   half.forEach((i) => {
@@ -34,26 +34,26 @@ export function orderLevel(level) {
     grid[i] = colour;
     grid[N * N - 1 - i] = colour; // punktsymmetrisch, das wirkt ruhig
   });
-  let ice = 0;
+  let locks = 0;
   if (level >= 5) {
-    ice = Math.min(2 * (1 + ((level - 5) / 8 | 0)), 6);
-    half.slice(0, ice / 2).forEach((i) => (frost[i] = frost[N * N - 1 - i] = 1));
+    locks = Math.min(2 * (1 + ((level - 5) / 8 | 0)), 6);
+    half.slice(0, locks / 2).forEach((i) => (locked[i] = locked[N * N - 1 - i] = 1));
   }
   const need = Object.values(order).reduce((a, b) => a + b, 0);
-  const moves = Math.round(need * 0.56 + 8 + ice);
-  return { order, ice, moves, grid, frost, colours };
+  const moves = Math.round(need * 0.56 + 8 + locks);
+  return { order, locks, moves, grid, locked, colours };
 }
 
 export function newRun(mode, level = 1, rng = Math.random) {
   const run = {
     mode, level, score: 0, combo: 0, quiet: 0, bestCombo: 0, lines: 0, placed: 0,
-    grid: new Array(N * N).fill(0), frost: new Array(N * N).fill(0), tray: [], state: 'playing',
+    grid: new Array(N * N).fill(0), locked: new Array(N * N).fill(0), tray: [], state: 'playing',
   };
-  if (mode === 'eisdiele') {
+  if (mode === 'sammeln') {
     const lv = orderLevel(level);
-    Object.assign(run, { grid: lv.grid, frost: lv.frost, order: lv.order, ice: lv.ice, iceAll: lv.ice, moves: lv.moves, movesAll: lv.moves, colours: lv.colours });
+    Object.assign(run, { grid: lv.grid, locked: lv.locked, order: lv.order, locks: lv.locks, locksAll: lv.locks, moves: lv.moves, movesAll: lv.moves, colours: lv.colours });
   }
-  if (mode === 'schmelzzeit') Object.assign(run, { time: TIME_START, played: 0 });
+  if (mode === 'zeitjagd') Object.assign(run, { time: TIME_START, played: 0 });
   if (mode === 'formen') {
     run.picture = (level - 1) % PICTURES.length;
     const { cells } = PICTURES[run.picture];
@@ -97,7 +97,7 @@ export function place(run, index, r, c, rng = Math.random) {
   const { id, colour } = run.tray[index];
   const piece = PIECES[id];
   const { rows, cols } = linesFor(run, index, r, c);
-  const out = { colour, set: [], cleared: [], thawed: [], lines: rows.length + cols.length, points: piece.size };
+  const out = { colour, set: [], cleared: [], unlocked: [], lines: rows.length + cols.length, points: piece.size };
   for (const [dr, dc] of piece.cells) {
     const i = (r + dr) * N + c + dc;
     run.grid[i] = colour;
@@ -114,10 +114,10 @@ export function place(run, index, r, c, rng = Math.random) {
     out.points += LINE_POINTS[Math.min(out.lines, 6)] * run.combo;
     for (let i = 0; i < N * N; i++) {
       if (!rows.includes((i / N) | 0) && !cols.includes(i % N)) continue;
-      if (run.frost[i]) {
-        run.frost[i] = 0;
-        if (run.ice) run.ice--;
-        out.thawed.push(i);
+      if (run.locked[i]) {
+        run.locked[i] = 0;
+        if (run.locks) run.locks--;
+        out.unlocked.push(i);
         continue;
       }
       out.cleared.push({ i, colour: run.grid[i] });
@@ -134,14 +134,14 @@ export function place(run, index, r, c, rng = Math.random) {
   }
   run.score += out.points;
 
-  if (run.mode === 'schmelzzeit' && out.lines) {
+  if (run.mode === 'zeitjagd' && out.lines) {
     const perLine = Math.max(2.5, 6 - run.lines * 0.05);
     out.time = Math.round(perLine * out.lines * 10) / 10;
     run.time = Math.min(TIME_MAX, run.time + out.time);
   }
-  if (run.mode === 'eisdiele') {
+  if (run.mode === 'sammeln') {
     run.moves--;
-    if (!run.ice && Object.values(run.order).every((n) => n <= 0)) {
+    if (!run.locks && Object.values(run.order).every((n) => n <= 0)) {
       run.state = 'won';
       return out;
     }
@@ -156,8 +156,8 @@ export function place(run, index, r, c, rng = Math.random) {
     out.dealt = true;
   }
   if (!hasMove(run)) {
-    if (run.mode === 'schmelzzeit') {
-      out.melted = melt(run);
+    if (run.mode === 'zeitjagd') {
+      out.swept = sweep(run);
       run.time = Math.max(1, run.time - 8);
       deal(run, rng);
       out.dealt = true;
@@ -174,8 +174,8 @@ export function hasMove(run) {
   return run.tray.some((t) => t && fitsAnywhere(masks, PIECES[t.id]));
 }
 
-// Schmelzzeit: statt zu verlieren, schmilzt die untere Hälfte weg.
-function melt(run) {
+// Zeitjagd: statt zu verlieren, wird die untere Hälfte geräumt.
+function sweep(run) {
   const gone = [];
   for (let i = (N * N) / 2; i < N * N; i++) {
     if (run.grid[i]) gone.push({ i, colour: run.grid[i] });
@@ -185,7 +185,7 @@ function melt(run) {
 }
 
 export function tick(run, seconds) {
-  if (run.mode !== 'schmelzzeit' || run.state !== 'playing' || !run.placed) return;
+  if (run.mode !== 'zeitjagd' || run.state !== 'playing' || !run.placed) return;
   run.time -= seconds;
   run.played += seconds;
   if (run.time <= 0) {

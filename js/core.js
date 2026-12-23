@@ -4,17 +4,17 @@
 export const N = 8;
 const FULL = (1 << N) - 1;
 
-export const FLAVOURS = [
+export const TONES = [
   null,
-  { key: 'S', name: 'Erdbeere' },
-  { key: 'P', name: 'Pfirsich' },
-  { key: 'L', name: 'Zitrone' },
-  { key: 'G', name: 'Pistazie' },
-  { key: 'M', name: 'Minze' },
-  { key: 'B', name: 'Blaubeere' },
-  { key: 'V', name: 'Lavendel' },
+  { key: 'S', name: 'Rosa' },
+  { key: 'P', name: 'Orange' },
+  { key: 'L', name: 'Gelb' },
+  { key: 'G', name: 'Grün' },
+  { key: 'M', name: 'Türkis' },
+  { key: 'B', name: 'Blau' },
+  { key: 'V', name: 'Lila' },
 ];
-export const COLOURS = FLAVOURS.length - 1;
+export const COLOURS = TONES.length - 1;
 
 export function rngFrom(seed) {
   let a = seed >>> 0;

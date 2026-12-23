@@ -1,5 +1,5 @@
 {
-  "name": "Sorbetto", "short_name": "Sorbetto", "lang": "de",
+  "name": "Pastello", "short_name": "Pastello", "lang": "de",
   "description": "Ein ruhiges Block-Puzzle in Pastell, ganz ohne Werbung.",
   "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
   "background_color": "#ece8f6", "theme_color": "#ece8f6",
