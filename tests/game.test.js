@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { N, PIECES, rngFrom, masksOf, fits, drop, canPlaceAll, dealPieces } from '../js/core.js';
 import { PICTURES, cutPicture } from '../js/pictures.js';
 import * as G from '../js/game.js';
+import * as C from '../js/colour.js';
 
 const bar = PIECES.find((p) => p.w === 4 && p.h === 1);
 const dot = PIECES.find((p) => p.size === 1);
@@ -94,4 +95,16 @@ test('Sammeln-Level haben keine fertige Reihe', () => {
     assert.ok(m.every((x) => x !== 255) && m.reduce((a, b) => a & b, 255) === 0);
     assert.ok(moves > 10 && Object.values(order).every((n) => n > 0));
   }
+});
+
+test('Farbwelten, eigene Mischungen und der Stärkeregler bleiben unterscheidbar', () => {
+  const least = (fill, strength) => C.closest(fill.map((c) => C.atStrength(c, strength)));
+  for (const [key, p] of Object.entries(C.PALETTES)) {
+    assert.ok(least(p.fill, 50) > 0.05, `${key}: ${least(p.fill, 50)}`);
+    assert.ok(least(p.fill, 0) > 0.038, `${key} blass: ${least(p.fill, 0)}`);
+  }
+  for (let hue = 0; hue < 360; hue += 15)
+    for (const spread of [0, 50, 100]) assert.ok(least(C.mixedFill({ hue, spread }), 50) > 0.045, `${hue}/${spread}: ${least(C.mixedFill({ hue, spread }), 50)}`);
+  assert.ok(C.validMix(C.startMix()) && !C.validMix({ bg: 1, fill: [] }) && !C.validMix(null));
+  for (const night of [true, false]) assert.match(C.makeTheme('eigene', night, { mix: C.startMix(), strength: 100 }).fill[7], /^#[0-9a-f]{6}$/);
 });

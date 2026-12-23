@@ -7,7 +7,7 @@ Ein ruhiges Block-Puzzle in Pastell, ohne Werbung und ohne Tracking. Läuft als 
 - **Zeitjagd:** gegen die Uhr, jede volle Reihe bringt Zeit zurück.
 - **Formen:** 18 Bilder aus allen Teilen genau zusammensetzen.
 
-Vier Pastell-Farbwelten (Zart, Meer, Wiese, Abendrot), jeweils hell und als Nacht-Variante.
+Fünf Pastell-Farbwelten (Rosé, Meer, Salbei, Lavendel, Abendrot) und eine eigene aus Grundfarbe und Vielfalt. Ein Regler stellt alle von blass bis kräftig. Alles hell oder als Nacht-Variante.
 
 Highscores und Fortschritt bleiben auf dem jeweiligen Gerät.
 

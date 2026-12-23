@@ -1,30 +1,4 @@
-// Farben und Blöcke. Alle Farbwelten haben dieselbe Reihenfolge der Farbtöne
-// (Rosa, Orange, Gelb, Grün, Türkis, Blau, Lila), damit die Bilder in jeder stimmen.
-export const PALETTES = {
-  zart: { name: 'Zart', tint: '#b7a3e6', fill: ['#f3a7b9', '#f7c19c', '#f1da87', '#b3d49c', '#94d6c8', '#9cbfea', '#c1abe6'] },
-  meer: { name: 'Meer', tint: '#86bdd6', fill: ['#f0b0aa', '#e6c49c', '#f0e6a8', '#aedbae', '#83cfd0', '#86b1de', '#b3aee6'] },
-  wiese: { name: 'Wiese', tint: '#a3cc92', fill: ['#eba3c3', '#f5bd92', '#efe392', '#a2cf88', '#a6dccb', '#a0c8ee', '#cda8e0'] },
-  abendrot: { name: 'Abendrot', tint: '#f0a596', fill: ['#ef9a9f', '#f6b684', '#f5d99a', '#c3d08f', '#9dcbbf', '#a5b4e0', '#d0a0d2'] },
-};
-
-function mix(a, b, t) {
-  const part = (hex, k) => parseInt(hex.slice(1 + k * 2, 3 + k * 2), 16);
-  return `#${[0, 1, 2].map((k) => Math.round(part(a, k) * (1 - t) + part(b, k) * t).toString(16).padStart(2, '0')).join('')}`;
-}
-
-export function makeTheme(paletteKey, night) {
-  const { fill, tint } = PALETTES[paletteKey] || PALETTES.zart;
-  const shades = fill.map((c) => (night ? mix(c, '#2b2540', 0.1) : c));
-  const base = night
-    ? { page: mix('#252134', tint, 0.03), panel: mix('#312c44', tint, 0.04), cell: mix('#3e3854', tint, 0.05), ink: '#f1ecfb', soft: '#b9afd0' }
-    : { page: mix('#fbfaff', tint, 0.21), panel: '#fcfbff', cell: mix('#f3f0fa', tint, 0.18), ink: '#4a3f5e', soft: '#6a5f80' };
-  return {
-    ...base,
-    fill: [null, ...shades],
-    edge: [null, ...shades.map((c) => mix(c, '#5b3f78', 0.2))],
-    locked: night ? 'rgba(30,26,44,.5)' : 'rgba(255,255,255,.62)',
-  };
-}
+// Zeichnet Steine und das Startbild.
 
 export function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -38,8 +12,12 @@ export function drawBlock(ctx, x, y, s, colour, theme, locked = false) {
   ctx.fillStyle = theme.edge[colour];
   roundRect(ctx, x + gap, y + gap, w, w, r);
   ctx.fill();
-  ctx.fillStyle = theme.fill[colour];
-  roundRect(ctx, x + gap, y + gap, w, w * 0.92, r);
+  // Ein Hauch heller nach oben, damit die Fläche leuchtet statt stumpf zu wirken.
+  const glow = ctx.createLinearGradient(0, y + gap, 0, y + gap + w * 0.92);
+  glow.addColorStop(0, theme.light[colour]);
+  glow.addColorStop(1, theme.fill[colour]);
+  ctx.fillStyle = glow;
+  roundRect(ctx, x + gap, y + gap, w, w * 0.93, r);
   ctx.fill();
   // Doppelstein: braucht zwei Reihen, bis er verschwindet.
   if (locked) {

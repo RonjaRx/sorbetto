@@ -1,7 +1,7 @@
-import { TONES } from './core.js';
 import { PICTURES } from './pictures.js';
 import * as G from './game.js';
-import { PALETTES, makeTheme, drawBlock, drawLogo, LOGO } from './art.js';
+import { drawBlock, drawLogo, LOGO } from './art.js';
+import { PALETTES, makeTheme } from './colour.js';
 import { Board } from './board.js';
 import { store, save, recordEnd, recordStars, nextLevel } from './store.js';
 import { sound, play, unlock } from './sound.js';
@@ -10,6 +10,7 @@ const $ = (sel) => document.querySelector(sel);
 const num = (n) => Math.round(n).toLocaleString('de-DE');
 const dark = matchMedia('(prefers-color-scheme: dark)');
 let theme;
+let pictureTheme;
 let run = null;
 let paused = false;
 let sheetTimer = 0;
@@ -26,13 +27,15 @@ const button = (label, onclick, className = 'btn') => el('button', { type: 'butt
 function applyLook() {
   const { look } = store.settings;
   const night = look === 'auto' ? dark.matches : look === 'nacht';
-  theme = makeTheme(store.settings.palette, night);
+  const { palette, mix, strength } = store.settings;
+  theme = makeTheme(palette, night, { mix, strength });
+  pictureTheme = makeTheme(palette, night, { mix, strength, pictures: true });
   const root = document.documentElement;
   root.dataset.theme = night ? 'nacht' : 'hell';
-  const vars = { page: theme.page, panel: theme.panel, cell: theme.cell, ink: theme.ink, soft: theme.soft, main: theme.fill[1], 'main-edge': theme.edge[1], bar: theme.fill[5], low: theme.fill[1] };
+  const vars = { page: theme.page, panel: theme.panel, cell: theme.cell, ink: theme.ink, soft: theme.soft, main: theme.fill[1], 'main-edge': theme.edge[1], 'main-ink': theme.onMain, bar: theme.fill[5], low: theme.fill[1] };
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(`--${k}`, v);
   $('meta[name=theme-color]').content = theme.page;
-  board.theme = theme;
+  board.theme = run?.mode === 'formen' ? pictureTheme : theme;
   board.wake();
 }
 
@@ -53,7 +56,7 @@ const swatch = (colour, size = 24, locked = false) => canvasFor(size, size, (ctx
 const picture = (cells, s, solved) => canvasFor(s * 8, s * 8, (ctx) => cells.forEach((v, i) => {
   if (!v) return;
   if (!solved) ctx.globalAlpha = 0.38;
-  drawBlock(ctx, (i % 8) * s, ((i / 8) | 0) * s, s, solved ? v : 7, theme);
+  drawBlock(ctx, (i % 8) * s, ((i / 8) | 0) * s, s, solved ? v : 7, solved ? pictureTheme : theme);
 }));
 const starRow = (n) => {
   const row = el('span', { className: 'stars' });
@@ -149,7 +152,7 @@ function start(mode, level = 1, resume = false) {
   $('#score-box').hidden = mode === 'formen' || mode === 'sammeln';
   $('#title-box').hidden = !$('#score-box').hidden;
   $('#title-box b').textContent = mode === 'formen' ? `Bild ${level}` : `Level ${level}`;
-  board.show(run, theme);
+  board.show(run, mode === 'formen' ? pictureTheme : theme);
   shown = run.score;
   hud();
   tip();
@@ -231,7 +234,7 @@ function hud() {
       c.setAttribute('aria-label', `${name}: ${left > 0 ? `noch ${left}` : 'fertig'}`);
       return c;
     };
-    const chips = Object.entries(run.order).map(([c, n]) => chip(swatch(+c), n, TONES[c].name));
+    const chips = Object.entries(run.order).map(([c, n]) => chip(swatch(+c), n, `Farbe ${c}`));
     if (run.locksAll) chips.push(chip(swatch(6, 24, true), run.locks, 'Doppelsteine'));
     order.replaceChildren(...chips);
     $('#title-box small').textContent = run.moves === 1 ? 'noch 1 Zug' : `noch ${run.moves} Züge`;
@@ -314,6 +317,30 @@ function pause() {
 
 function settingsRows() {
   const s = store.settings;
+  const night = () => document.documentElement.dataset.theme === 'nacht';
+  const strips = [];
+  const strip = (key) => {
+    const canvas = canvasFor(112, 16, () => {});
+    const paint = () => {
+      const ctx = canvas.getContext('2d');
+      const t = makeTheme(key, night(), { mix: s.mix, strength: s.strength });
+      for (let c = 1; c <= 7; c++) drawBlock(ctx, (c - 1) * 16, 0, 16, c, t);
+    };
+    paint();
+    strips.push(paint);
+    return canvas;
+  };
+  // Alles neu einfärben, ohne die Regler unter dem Finger auszutauschen.
+  const recolour = () => {
+    applyLook();
+    strips.forEach((paint) => paint());
+    if (run) hud();
+  };
+  const redraw = () => {
+    if (!run) home();
+    $('#sheet-body').replaceChildren(...settingsRows());
+    if (!run) openSettings();
+  };
   const group = (label, options, key, className = 'seg') => {
     const row = el('div', { className });
     row.setAttribute('role', 'group');
@@ -326,13 +353,9 @@ function settingsRows() {
         unlock();
         applyLook();
         if (key === 'sound' && value) play.clear(1, 1);
-        if (run) {
-          hud();
-          $('#sheet-body').replaceChildren(...settingsRows());
-        } else {
-          home();
-          openSettings();
-        }
+        if (run) hud();
+        redraw();
+        $(`[aria-label="${label}"] [aria-pressed=true]`)?.focus({ preventScroll: true });
       }, '');
       b.append(...content);
       b.setAttribute('aria-pressed', s[key] === value);
@@ -340,12 +363,23 @@ function settingsRows() {
     });
     return el('div', { className: className === 'seg' ? 'setting' : 'setting tall' }, el('span', {}, label), row);
   };
-  const strip = (key) => canvasFor(112, 16, (ctx) => {
-    const t = makeTheme(key, document.documentElement.dataset.theme === 'nacht');
-    for (let c = 1; c <= 7; c++) drawBlock(ctx, (c - 1) * 16, 0, 16, c, t);
-  });
+  const slider = (left, right, label, value, max, set) => {
+    const input = el('input', { type: 'range', min: 0, max, value });
+    input.setAttribute('aria-label', label);
+    input.oninput = () => { set(+input.value); recolour(); };
+    input.onchange = () => { save(); if (!run) home(); };
+    return el('div', { className: 'slide' }, input, el('div', { className: 'ends' }, el('small', {}, left), el('small', {}, right)));
+  };
+  const own = s.palette === 'eigene'
+    ? [
+      slider('Grundfarbe', '', 'Grundfarbe', s.mix.hue, 359, (v) => (s.mix.hue = v)),
+      slider('Ton in Ton', 'Bunter', 'Vielfalt', s.mix.spread, 100, (v) => (s.mix.spread = v)),
+    ] : [];
+  own[0]?.classList.add('hue');
   return [
-    group('Farbwelt', Object.entries(PALETTES).map(([key, p]) => [key, strip(key), el('b', {}, p.name)]), 'palette', 'palettes'),
+    group('Farbwelt', [...Object.entries(PALETTES).map(([key, p]) => [key, strip(key), el('b', {}, p.name)]), ['eigene', strip('eigene'), el('b', {}, 'Eigene')]], 'palette', 'palettes'),
+    ...own,
+    slider('Blass', 'Kräftig', 'Farbstärke von blass bis kräftig', s.strength, 100, (v) => (s.strength = v)),
     group('Helligkeit', [['auto', 'Auto'], ['hell', 'Hell'], ['nacht', 'Nacht']], 'look'),
     group('Ton', [[true, 'An'], [false, 'Aus']], 'sound'),
   ];
