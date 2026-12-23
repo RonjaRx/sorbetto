@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sorbetto</title>
+<meta name="claude:search" content="Sorbetto ist ein ruhiges Block-Puzzle in Pastellfarben ohne Werbung. Man zieht Blöcke auf ein Feld mit 8 mal 8 Kästchen, räumt volle Reihen und Spalten und sammelt Combos und Highscores. Dazu gibt es drei Minispiele: Eisdiele, Schmelzzeit und Formen.">
+<meta name="description" content="Ein ruhiges Block-Puzzle in Pastell, ganz ohne Werbung.">
+<meta name="theme-color" content="#ece8f6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sorbetto">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/dynapuff.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main id="home" class="view">
+  <header>
+    <h1>Sorbetto</h1>
+    <div id="pop"></div>
+  </header>
+  <p class="best">Highscore <b id="best">0</b></p>
+  <button id="start" type="button" class="btn main">Endlos spielen</button>
+  <nav class="modes" aria-label="Minispiele">
+    <button id="go-eisdiele" type="button"><span id="icon-eisdiele"></span><b>Eisdiele</b><small id="sub-eisdiele"></small></button>
+    <button id="go-schmelzzeit" type="button"><span id="icon-schmelzzeit"></span><b>Schmelzzeit</b><small id="sub-schmelzzeit"></small></button>
+    <button id="go-formen" type="button"><span id="icon-formen"></span><b>Formen</b><small id="sub-formen"></small></button>
+  </nav>
+  <footer>
+    <button id="go-records" type="button" class="link">Rekorde</button>
+    <button id="go-settings" type="button" class="link">Einstellungen</button>
+  </footer>
+</main>
+
+<main id="levels" class="view page" hidden>
+  <div class="top"><button type="button" class="round to-home" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><h2 id="levels-title"></h2></div>
+  <p id="levels-text"></p>
+  <div id="level-list"></div>
+</main>
+
+<main id="records" class="view page" hidden>
+  <div class="top"><button type="button" class="round to-home" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><h2>Rekorde</h2></div>
+  <h3>Beste Endlos-Runden</h3>
+  <ol id="top"></ol>
+  <h3>Alles zusammen</h3>
+  <dl id="facts"></dl>
+</main>
+
+<main id="game" class="view" hidden>
+  <div class="hud">
+    <button id="leave" type="button" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <div id="score-box"><b id="score">0</b><small id="record"></small></div>
+    <div id="title-box" hidden><b></b><small></small></div>
+    <button id="pause" type="button" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6.5v11M15 6.5v11"/></svg></button>
+  </div>
+  <div class="strip">
+    <div id="meter" hidden><span class="track"><span id="bar"></span></span><b id="seconds"></b></div>
+    <div id="combo" hidden></div>
+    <div id="order" hidden></div>
+    <button id="hint" type="button" class="link" hidden>Tipp zeigen</button>
+  </div>
+  <canvas id="board" aria-label="Spielfeld"></canvas>
+  <p id="tip" role="status"></p>
+</main>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <h2 id="sheet-title"></h2>
+  <div id="sheet-body"></div>
+  <div id="sheet-buttons"></div>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
